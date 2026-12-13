@@ -126,47 +126,44 @@ function useDebounce<T>(value: T, delay = 250): T {
 
 function KdsTicketSkeleton() {
   return (
-    <div className="rounded-2xl bg-[#111322] border border-white/10 shadow-xl overflow-hidden animate-pulse">
+    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden animate-pulse">
       {/* Header */}
-      <div className="px-4 py-3 bg-white/[0.03] border-b border-white/10 flex items-center justify-between">
+      <div className="px-4 py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="h-4 w-14 bg-white/20 rounded" />
-          <div className="h-4 w-12 bg-white/10 rounded-full" />
+          <div className="h-4 w-16 bg-slate-200 rounded" />
+          <div className="h-4 w-12 bg-slate-100 rounded-full" />
         </div>
-        <div className="h-4 w-16 bg-white/10 rounded-full" />
+        <div className="h-4 w-16 bg-slate-100 rounded-full" />
       </div>
 
       {/* Customer Info */}
       <div className="px-4 pt-3 pb-2 flex items-center justify-between">
-        <div className="space-y-1">
-          <div className="h-3.5 w-24 bg-white/15 rounded" />
-          <div className="h-2.5 w-28 bg-white/10 rounded" />
+        <div className="space-y-1.5">
+          <div className="h-3.5 w-24 bg-slate-200 rounded" />
+          <div className="h-2.5 w-28 bg-slate-100 rounded" />
         </div>
-        <div className="space-y-1 text-right">
-          <div className="h-2.5 w-16 bg-white/10 rounded ml-auto" />
-          <div className="h-4 w-14 bg-emerald-500/20 rounded ml-auto" />
+        <div className="space-y-1.5 text-right">
+          <div className="h-2.5 w-16 bg-slate-100 rounded ml-auto" />
+          <div className="h-4 w-14 bg-emerald-100 rounded ml-auto" />
         </div>
       </div>
 
       {/* Items list */}
-      <div className="px-4 py-3 space-y-2 border-t border-b border-white/5 bg-black/20">
+      <div className="px-4 py-3 space-y-2 border-t border-b border-slate-100 bg-slate-50/70">
         <div className="flex justify-between items-center">
-          <div className="h-3 w-32 bg-white/10 rounded" />
-          <div className="h-3 w-10 bg-white/10 rounded" />
+          <div className="h-3 w-32 bg-slate-200/80 rounded" />
+          <div className="h-3 w-10 bg-slate-200/80 rounded" />
         </div>
         <div className="flex justify-between items-center">
-          <div className="h-3 w-24 bg-white/10 rounded" />
-          <div className="h-3 w-10 bg-white/10 rounded" />
+          <div className="h-3 w-24 bg-slate-200/80 rounded" />
+          <div className="h-3 w-10 bg-slate-200/80 rounded" />
         </div>
       </div>
 
       {/* Action buttons */}
-      <div className="p-3 bg-white/[0.02] flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <div className="h-8 w-8 rounded-xl bg-white/10" />
-          <div className="h-8 w-16 rounded-xl bg-emerald-500/10" />
-        </div>
-        <div className="h-8 flex-1 rounded-xl bg-indigo-600/30" />
+      <div className="p-3 bg-white flex items-center justify-between gap-2">
+        <div className="h-8 w-8 rounded-xl bg-slate-100" />
+        <div className="h-8 flex-1 rounded-xl bg-slate-200/70" />
       </div>
     </div>
   );
@@ -562,24 +559,30 @@ export default function KitchenDisplaySystemPage() {
 
   // Urgency Timer Calculator (KDS Skill Standard)
   const getTicketUrgency = (createdAtMs?: number) => {
-    if (!createdAtMs) return { label: '< 2m', color: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' };
-    const elapsedMinutes = Math.floor((currentTime - createdAtMs) / 60000);
+    if (!createdAtMs) return { label: '< 2m', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+    const elapsedMinutes = Math.max(0, Math.floor((currentTime - createdAtMs) / 60000));
+    const compactElapsed =
+      elapsedMinutes >= 1440
+        ? `${Math.floor(elapsedMinutes / 1440)}d+`
+        : elapsedMinutes >= 60
+        ? `${Math.floor(elapsedMinutes / 60)}h ${elapsedMinutes % 60}m`
+        : `${elapsedMinutes}m`;
     if (elapsedMinutes < 10) {
       return {
-        label: `${elapsedMinutes}m ago`,
-        color: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+        label: `${compactElapsed} ago`,
+        color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         pulse: false,
       };
     } else if (elapsedMinutes < 15) {
       return {
-        label: `⚠️ ${elapsedMinutes}m (Urgent)`,
-        color: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+        label: `${compactElapsed} · Urgent`,
+        color: 'bg-amber-50 text-amber-800 border-amber-200',
         pulse: false,
       };
     } else {
       return {
-        label: `🚨 ${elapsedMinutes}m (Overdue)`,
-        color: 'bg-rose-500/20 text-rose-400 border-rose-500/40 animate-pulse',
+        label: `${compactElapsed} · Overdue`,
+        color: 'bg-rose-50 text-rose-700 border-rose-200',
         pulse: true,
       };
     }
@@ -630,33 +633,48 @@ export default function KitchenDisplaySystemPage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col h-full overflow-hidden bg-[#0a0b10] text-slate-100">
+      <div className="flex flex-col h-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
         {error && <div className="m-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</div>}
         {/* KDS Header & Station Routing Bar */}
-        <header className="px-6 py-4 border-b border-white/10 bg-[#0d0f18]/80 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/20">
-                <Flame className="h-4 w-4 text-white" />
+        <header className="px-5 py-4 border-b border-slate-200 bg-white flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-xl bg-amber-500 flex items-center justify-center shadow-sm shrink-0">
+                  <Flame className="h-4 w-4 text-white" />
+                </div>
+                <h1 className="text-lg font-bold tracking-tight text-slate-900 flex flex-wrap items-center gap-2">
+                  <span>Kitchen Display System (KDS)</span>
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">
+                    <bdi>{activeVenue?.name || 'All Venues'}</bdi>
+                  </span>
+                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-semibold flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    Local POS
+                  </span>
+                </h1>
               </div>
-              <h1 className="text-xl font-bold tracking-tight text-white flex flex-wrap items-center gap-2">
-                Kitchen Display System (KDS)
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold">
-                  {activeVenue?.name || 'All Venues'}
-                </span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                  [SIMULATED KDS]
-                </span>
-              </h1>
+              <p className="text-xs text-slate-400 mt-1">
+                Live bump screen for line cooks and expeditors • Real-time station routing &amp; prep timers
+              </p>
             </div>
-            <p className="text-xs text-slate-400 mt-1">
-              Live bump screen for line cooks and expeditors • Real-time station routing & prep timers
-            </p>
+
+            {isWsConnected ? (
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                Live Pub/Sub (&lt;50ms)
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0">
+                <span className="h-2 w-2 rounded-full bg-amber-500" />
+                Polling Fallback
+              </span>
+            )}
           </div>
 
-          {/* Station Tabs */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Station Tabs */}
+            <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
             <button
               onClick={() => setActiveStation('all')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
@@ -742,7 +760,7 @@ export default function KitchenDisplaySystemPage() {
 
             <button
               onClick={() => setAutoRefresh(!autoRefresh)}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 transition ${
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 transition whitespace-nowrap ${
                 autoRefresh
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                   : 'bg-white/[0.05] border-white/10 text-slate-400'
@@ -751,18 +769,7 @@ export default function KitchenDisplaySystemPage() {
               <span className={`h-1.5 w-1.5 rounded-full ${autoRefresh ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
               Auto-Sync
             </button>
-
-            {isWsConnected ? (
-              <span className="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                Live Pub/Sub (&lt;50ms)
-              </span>
-            ) : (
-              <span className="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-lg">
-                <span className="h-2 w-2 rounded-full bg-amber-400" />
-                Polling Fallback
-              </span>
-            )}
+          </div>
           </div>
         </header>
 
@@ -791,8 +798,8 @@ export default function KitchenDisplaySystemPage() {
 
 
         {/* Main KDS Columns Area */}
-        <div className="flex-1 overflow-x-auto p-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-full min-w-[900px]">
+        <div className="flex-1 overflow-x-auto p-5">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-full">
             {/* COLUMN 1: In Preparation / Pending */}
             <div className="flex flex-col h-full rounded-2xl bg-white/[0.02] border border-white/10 p-4">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
@@ -980,86 +987,85 @@ function TicketCard({
   );
 
   return (
-    <div className={`rounded-2xl bg-[#111322] border shadow-xl overflow-hidden flex flex-col transition hover:border-indigo-500/40 ${
-      isEscalation ? 'border-rose-500/50 bg-[#16121e]' : 'border-white/10'
+    <div className={`rounded-2xl bg-white border shadow-sm overflow-hidden flex flex-col transition-all duration-150 hover:shadow-md hover:border-blue-300 ${
+      isEscalation ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200'
     }`}>
       {/* Header */}
-      <div className="px-4 py-3 bg-white/[0.03] border-b border-white/10 flex items-center justify-between gap-2">
+      <div className="px-4 py-3 bg-slate-50/90 border-b border-slate-200/80 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-mono font-black text-base text-white tracking-wider">#{order.order_number}</span>
-          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full font-bold bg-white/10 text-slate-300">
+          <span className="font-mono font-black text-base text-slate-900 tracking-wider">#{order.order_number}</span>
+          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full font-bold bg-slate-200/80 text-slate-700">
             {order.order_type}
           </span>
           {isEscalation && (
-            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse flex items-center gap-1">
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 flex items-center gap-1">
               <AlertCircle className="h-3 w-3" />
-              [SIMULATED ESCALATION]
+              Staff Handoff
             </span>
           )}
         </div>
-        <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${urgency.color}`}>
+        <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap shrink-0 ${urgency.color}`}>
           {urgency.label}
         </span>
       </div>
 
       {/* Escalation Notice */}
       {isEscalation && (
-        <div className="mx-4 mt-3 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs flex items-center gap-2">
-          <AlertCircle className="h-4 w-4 text-rose-400 shrink-0" />
+        <div className="mx-4 mt-3 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
           <div className="leading-tight">
             <span className="font-bold">Staff Handoff Requested: </span>
-            <span className="text-slate-300">{order.escalation_reason || 'Customer asked to talk to a team member'}</span>
+            <span className="text-rose-700">{order.escalation_reason || 'Customer asked to talk to a team member'}</span>
           </div>
         </div>
       )}
 
-      {/* Customer Info & Truthful Payment Notice */}
-      <div className="px-4 pt-3 pb-2 flex items-start justify-between text-xs gap-3">
+      {/* Customer Info & Payment Summary */}
+      <div className="px-4 pt-3 pb-2.5 flex items-start justify-between text-xs gap-3">
         <div>
-          <div className="font-bold text-white text-sm">{order.customer_name}</div>
+          <div className="font-bold text-slate-900 text-sm" dir="auto">{order.customer_name}</div>
           {order.customer_phone && (
-            <div className="text-[11px] text-slate-400 font-mono flex items-center gap-1 mt-0.5">
+            <div className="text-[11px] text-slate-500 font-mono flex items-center gap-1 mt-0.5" dir="ltr">
               <Phone className="h-3 w-3" />
               {order.customer_phone}
             </div>
           )}
           {order.delivery_address && (
-            <div dir="auto" className="text-[11px] text-amber-300 font-semibold mt-1 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-lg">
+            <div dir="auto" className="text-[11px] text-amber-800 font-semibold mt-1.5 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
               عنوان التوصيل: {order.delivery_address}
             </div>
           )}
         </div>
-        <div className="text-right">
-          <div className="text-[10px] text-slate-400 uppercase font-semibold">Payment Method</div>
-          <div className="text-xs font-bold text-amber-400">Pay at Pickup</div>
-          <div className="text-[9px] font-mono text-amber-300/90 bg-amber-500/10 border border-amber-500/25 px-1.5 py-0.5 rounded mt-0.5 inline-block">
-            [SIMULATED - NO PAYMENT TAKEN]
+        <div className="text-right shrink-0">
+          <div className="text-[10px] text-slate-500 uppercase font-semibold">Payment</div>
+          <div className="text-xs font-bold text-amber-700">
+            {order.order_type === 'delivery' ? 'Cash on Delivery' : 'Pay at Pickup'}
           </div>
-          <div className="font-mono font-bold text-sm text-emerald-400 mt-1">{formatEGP(order.total)}</div>
+          <div className="font-mono font-bold text-sm text-emerald-700 mt-1">{formatEGP(order.total)}</div>
         </div>
       </div>
 
       {/* Items List */}
-      <div className="px-4 py-3 space-y-2 flex-1 border-t border-b border-white/5 bg-black/20">
+      <div className="px-4 py-3 space-y-2 flex-1 border-t border-b border-slate-100 bg-slate-50/60">
         {visibleItems.length === 0 ? (
           <div className="text-[11px] text-slate-500 italic">No items for this station</div>
         ) : (
           visibleItems.map((item, idx) => (
-            <div key={idx} className="flex items-start justify-between text-xs">
-              <div dir="auto" className="pr-2">
-                <span className="font-bold text-white text-sm mr-2">{item.qty || 1}x</span>
-                <span className="text-slate-200 font-semibold">
+            <div key={idx} className="flex items-start justify-between text-xs gap-2">
+              <div dir="auto" className="pr-1 min-w-0">
+                <span className="font-mono font-bold text-slate-900 text-sm mr-2">{item.qty || 1}x</span>
+                <span className="text-slate-800 font-semibold">
                   {item.name} {item.size ? `(${item.size})` : ''}
                 </span>
                 {item.modifiers && item.modifiers.length > 0 && (
-                  <div dir="auto" className="text-[11px] text-amber-300 font-medium pl-4 pr-3 space-y-0.5 mt-0.5">
+                  <div dir="auto" className="text-[11px] text-amber-800 font-medium pl-4 pr-3 space-y-0.5 mt-0.5">
                     {item.modifiers.map((m, mIdx) => (
                       <div key={mIdx}>• {m}</div>
                     ))}
                   </div>
                 )}
               </div>
-              <span className="font-mono text-slate-400 text-[11px]">{formatEGP(item.price)}</span>
+              <span className="font-mono text-slate-500 text-[11px] shrink-0">{formatEGP(item.price)}</span>
             </div>
           ))
         )}
@@ -1100,48 +1106,61 @@ function ThermalTicketModal({
   onClose: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div className="relative w-full max-w-sm rounded-2xl bg-[#0e101a] border border-white/20 p-6 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="ESC/POS Thermal Kitchen Ticket"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm"
+    >
+      <div className="relative w-full max-w-sm rounded-2xl bg-white border border-slate-200 p-6 shadow-2xl space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
           <div className="flex items-center gap-2">
-            <Printer className="h-4 w-4 text-indigo-400" />
-            <h3 className="font-bold text-white text-sm">ESC/POS Thermal Kitchen Ticket</h3>
+            <Printer className="h-4 w-4 text-indigo-600" />
+            <h3 className="font-bold text-slate-900 text-sm">ESC/POS Thermal Kitchen Ticket</h3>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white">
+          <button
+            type="button"
+            aria-label="Close thermal ticket preview"
+            onClick={onClose}
+            className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Paper Receipt Monospaced Simulation */}
-        <div className="p-4 rounded-xl bg-[#fafafa] text-black font-mono text-[11px] leading-tight space-y-2 shadow-inner select-all">
-          <div className="text-center font-bold text-sm uppercase">{venue?.name || 'VOICEDINE RESTAURANT'}</div>
-          {venue?.address && <div className="text-center text-[10px]">{venue.address}</div>}
-          {venue?.phone && <div className="text-center text-[10px]">{venue.phone}</div>}
+        {/* Paper Receipt Simulation */}
+        <div className="p-4 rounded-xl bg-[#fffdf8] text-black border border-slate-300 text-[11px] leading-relaxed space-y-2 shadow-inner select-all">
+          <div className="text-center font-bold text-sm" dir="auto">{venue?.name || 'VOICEDINE RESTAURANT'}</div>
+          {venue?.address && <div className="text-center text-[10px]" dir="auto">{venue.address}</div>}
+          {venue?.phone && <div className="text-center text-[10px] font-mono" dir="ltr">{venue.phone}</div>}
           <div className="border-b border-dashed border-black my-1.5" />
 
-          <div className="flex justify-between font-bold text-xs">
+          <div className="flex justify-between font-bold text-xs font-mono">
             <span>TICKET #{order.order_number}</span>
             <span>{order.order_type.toUpperCase()}</span>
           </div>
-          <div className="flex justify-between text-[10px]">
-            <span>GUEST: {order.customer_name}</span>
+          <div className="flex justify-between text-[10px] font-mono">
+            <span dir="auto">GUEST: {order.customer_name}</span>
             <span>{new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
           </div>
-          {order.customer_phone && <div className="text-[10px]">PHONE: {order.customer_phone}</div>}
+          {order.customer_phone && <div className="text-[10px] font-mono" dir="ltr">PHONE: {order.customer_phone}</div>}
           {order.delivery_address && <div dir="auto" className="text-[10px] font-bold">عنوان التوصيل: {order.delivery_address}</div>}
           <div className="border-b border-dashed border-black my-1.5" />
 
           {/* Items */}
-          <div className="space-y-1 py-1">
+          <div className="space-y-1.5 py-1">
             {order.items.map((it, i) => (
               <div key={i} className="space-y-0.5">
-                <div className="flex justify-between font-bold">
-                  <span>{it.qty || 1}x {it.name}</span>
-                  <span>{formatEGP(it.price)}</span>
+                <div className="flex items-start justify-between gap-2 font-bold">
+                  <div className="flex items-start gap-1.5 min-w-0">
+                    <span dir="ltr" className="font-mono shrink-0">{it.qty || 1}x</span>
+                    <span dir="auto" className="font-sans">{it.name}</span>
+                  </div>
+                  <span dir="ltr" className="font-mono shrink-0">{formatEGP(it.price)}</span>
                 </div>
                 {it.modifiers && it.modifiers.map((m, mI) => (
-                  <div key={mI} className="pl-3 text-[10px] font-semibold text-gray-700">
-                    * {m}
+                  <div key={mI} dir="auto" className="pl-4 text-[10px] font-semibold text-gray-700 font-sans">
+                    • {m}
                   </div>
                 ))}
               </div>
@@ -1162,12 +1181,12 @@ function ThermalTicketModal({
             <span>{formatEGP(order.total)}</span>
           </div>
           <div className="text-[10px] pt-1 font-bold text-black">
-            PAYMENT: Pay at Pickup [SIMULATED - NO PAYMENT TAKEN]
+            PAYMENT: {order.order_type === 'delivery' ? 'Cash on Delivery' : 'Pay at Pickup'}
           </div>
 
           <div className="border-b border-dashed border-black my-2" />
           <div className="text-center text-[9px] font-mono font-bold text-gray-700">
-            [SIMULATED KDS • LOCAL POS EMULATOR]
+            LOCAL POS • KITCHEN DISPATCH
           </div>
         </div>
 
