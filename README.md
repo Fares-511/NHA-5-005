@@ -2,7 +2,20 @@
 
 An autonomous, multi-tenant AI voice call center and Kitchen Display System (KDS) SaaS platform tailored for restaurants (with first-class **Egyptian Arabic (`ar-EG`)** and English conversational support, **EGP** currency, **14% VAT**, and deterministic **25 EGP** delivery fee calculation). Connects restaurant menus via **Hybrid Menu RAG** to a real-time full-duplex AI voice receptionist that takes customized multi-item orders with spoken add-on notes, captures pickup vs. delivery fulfillment and delivery addresses, calculates database-verified totals, enforces deterministic order states, and dispatches tickets live to the POS receipt and kitchen display.
 
-*Last synchronized: `2026-12-03`*
+*Last synchronized: `2026-12-14`*
+
+---
+
+
+## Project Deliverables
+
+| Deliverable | Files |
+| :--- | :--- |
+| **Source Code** | [`backend/`](backend/), [`frontend/`](frontend/), [`docker-compose.yml`](docker-compose.yml), [`run.ps1`](run.ps1) |
+| **Project Documentation** | [`docs/VoiceDine_Project_Documentation.pdf`](docs/VoiceDine_Project_Documentation.pdf), [`docs/VoiceDine_Project_Documentation.docx`](docs/VoiceDine_Project_Documentation.docx) |
+| **Project Proposal** | [`docs/VoiceDine_Project_Proposal.pdf`](docs/VoiceDine_Project_Proposal.pdf), [`docs/VoiceDine_Project_Proposal.docx`](docs/VoiceDine_Project_Proposal.docx) |
+| **Presentation** | [`presentation/VoiceDine_Final_Presentation.pptx`](presentation/VoiceDine_Final_Presentation.pptx), [`presentation/VoiceDine_Final_Presentation.pdf`](presentation/VoiceDine_Final_Presentation.pdf) |
+| **Infographic** | [`infographic/VoiceDine_DEPI_Infographic.png`](infographic/VoiceDine_DEPI_Infographic.png), [`infographic/VoiceDine_DEPI_Infographic.pdf`](infographic/VoiceDine_DEPI_Infographic.pdf) |
 
 ---
 
@@ -13,8 +26,8 @@ An autonomous, multi-tenant AI voice call center and Kitchen Display System (KDS
    - Understands Arabic quantities (*"خمسة شاورما"*, *"اتنين بيبسي"*), size variants, paid add-ons, removals (*"بدون بصل"*), and spoken item customization notes (*"بس يزود جبنة"* ➔ `"زيادة جبنة"`) printed directly beneath each item on the thermal POS invoice and KDS ticket.
    - **Zero-Hallucination & Strict Reconciliation**: AI invokes approved database tools (`15` tools in `RESTAURANT_TOOLS`, `8` active live-voice tools in `ACTIVE_VOICE_TOOLS`, including `search_menu`). Empty-cart ground truth, `_reconcile_unregistered_items_after_llm`, and `_reconcile_confirmation_after_llm` prevent verbal hallucinations, guarantee spoken items register into the live cart, and enforce explicit fulfillment (**استلام من المطعم** or **توصيل دليفري** + detailed delivery address) before confirmation.
 2. **Sub-700ms Streaming Voice Simulator & Phone Handset (`/live-calls`)**:
-   - Interactive smartphone handset UI supporting hands-free Web Speech recognition with `420ms` post-`isFinal` debounce, `MediaRecorder` + Groq `whisper-large-v3-turbo` STT fallback, server-side **barge-in interruption**, audio device switching (*Speaker / Headset*), latency telemetry, and typed fallback.
-   - **Hardened Voice WebSocket Lifecycle**: Per-turn isolated `AsyncSessionLocal()` sessions with barge-in rollback, `anyio.CancelScope(shield=True)` disconnect cleanup (`ABANDONED` / `COMPLETED`), `22s` silence watchdog, and mid-turn LLM failover idempotency.
+   - Interactive smartphone handset UI supporting hands-free Web Speech recognition with adaptive end-of-turn silence detection, laptop speaker anti-echo gate + headset full-duplex barge-in, `MediaRecorder` + Groq `whisper-large-v3-turbo` STT fallback, server-side **barge-in interruption**, audio device switching (*Speaker / Headset*), latency telemetry, and typed fallback.
+   - **Hardened Voice WebSocket Lifecycle**: Per-turn isolated `AsyncSessionLocal()` sessions with barge-in rollback, `anyio.CancelScope(shield=True)` disconnect cleanup (`ABANDONED` / `COMPLETED`), `60s` silence watchdog with `15s` keepalive heartbeats, and mid-turn LLM failover idempotency.
    - **Neural TTS Streaming**: Chunked Egyptian Arabic neural speech synthesis (`Edge-TTS` / `ElevenLabs`) backed by an `OrderedDict` LRU TTS cache, startup filler pre-warming, and `#1005` / fractional EGP Arabic TTS normalization.
    - **Live Thermal POS Receipt (`الفاتورة`)**: Updates line-by-line in real time with items, modifiers, spoken item add-on notes, subtotal, deterministic delivery fee (`25 EGP`), discount amount, 14% VAT, grand total in **EGP**, fulfillment type, and customer **delivery address (`عنوان التوصيل`)**.
 3. **Deterministic Order Lifecycle, Pricing & RBAC Security**:
